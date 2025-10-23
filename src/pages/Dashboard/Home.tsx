@@ -4,7 +4,6 @@ import StatisticsChart from "../../components/dashboard/Laporan";
 import RecentOrders from "../../components/dashboard/RiwayatDeteksi";
 import DemographicCard from "../../components/dashboard/PetaKerusakan";
 import PageMeta from "../../components/common/PageMeta";
-import SignIn from "../AuthPages/SignIn"; 
 
 export default function Home() {
   return (

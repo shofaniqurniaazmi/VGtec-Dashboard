@@ -1,9 +1,6 @@
-// src/components/charts/DemographicCard.tsx
-import { useState } from "react";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 
 export default function DemographicCard() {
-  const [isOpen, setIsOpen] = useState(false);
 
   // Koordinat beberapa titik kerusakan di Banyuwangi (contoh dummy)
   const damagePoints = [
