@@ -35,7 +35,7 @@ export default function LaporanChart() {
 
   const options: ApexOptions = {
     legend: { show: false },
-    colors: ["#14B8A6"],
+    colors: ["#1c545c"],
     chart: {
       fontFamily: "Outfit, sans-serif",
       height: 310,

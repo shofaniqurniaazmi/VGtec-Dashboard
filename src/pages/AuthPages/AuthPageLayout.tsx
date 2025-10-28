@@ -16,7 +16,7 @@ export default function AuthLayout({
         </div>
 
         {/* SIDE IMAGE / GRID SECTION */}
-        <div className="items-center hidden w-full h-full lg:w-1/2 bg-teal-500 lg:grid">
+        <div className="items-center hidden w-full h-full lg:w-1/2 bg-[#1C545C] lg:grid">
           <div className="relative flex items-center justify-center z-1">
             <GridShape />
             <div className="flex flex-col items-center max-w-xs">

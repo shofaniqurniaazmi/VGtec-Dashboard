@@ -115,7 +115,7 @@ export default function SignUpForm() {
               {/* Button */}
               <div>
                 <button
-                  className="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-teal-500 shadow-md hover:bg-teal-600"
+                  className="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-[#1C545C] shadow-md hover:bg-teal-600"
                 >
                   Sign Up
                 </button>
@@ -126,7 +126,7 @@ export default function SignUpForm() {
           <div className="mt-5">
             <p className="text-sm font-normal text-center text-gray-700 sm:text-start">
               Already have an account?{" "}
-              <Link to="/signin" className="text-teal-600 hover:text-teal-700">
+              <Link to="/signin" className="text-[#1C545C] hover:text-teal-700">
                 Sign In
               </Link>
             </p>

@@ -3,7 +3,7 @@ import { ApexOptions } from "apexcharts";
 
 export default function GrafikKerusakan() {
   const options: ApexOptions = {
-    colors: ["#14B8A6"], 
+    colors: ["#1c545c"], 
     chart: {
       fontFamily: "Outfit, sans-serif",
       type: "bar",

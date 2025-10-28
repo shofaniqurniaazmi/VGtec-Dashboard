@@ -107,7 +107,7 @@ export default function SignInForm() {
               <div>
                 <button
                   type="submit"
-                  className="w-full py-2 text-white bg-teal-500 rounded-md hover:bg-teal-600 transition-colors"
+                  className="w-full py-2 text-white bg-[#1C545C] rounded-md hover:bg-teal-600 transition-colors"
                 >
                   Sign In
                 </button>
@@ -127,4 +127,4 @@ export default function SignInForm() {
       </div>
     </div>
   );
-}
+} 
