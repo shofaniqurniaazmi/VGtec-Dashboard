@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../../supabase/supabase_client";
+
 import {
   Table,
   TableBody,
@@ -6,173 +9,161 @@ import {
   TableRow,
 } from "../ui/table";
 
-// Interface untuk data riwayat deteksi
 interface Detection {
   id: number;
-  device: string;
-  date: string;
-  damageType: string;
-  area: string;
-  depth: string;
-  volume: string;
-  time: string;
+  class: string;
+  confidence: number;
+  latitude: number;
+  longitude: number;
+  image_path: string;
+  timestamp: string;
+  width_cm: number;
+  depth_cm: number;
 }
 
-// Data dummy riwayat deteksi
-const detectionData: Detection[] = [
-  {
-    id: 1,
-    device: "Drone DJI Mavic 3",
-    date: "2025-10-01",
-    damageType: "Jalan Bergelombang",
-    area: "12 m²",
-    depth: "3 cm",
-    volume: "0.36 m³",
-    time: "14:32",
-  },
-  {
-    id: 2,
-    device: "Kamera Jalan",
-    date: "2025-10-02",
-    damageType: "Lubang",
-    area: "5 m²",
-    depth: "7 cm",
-    volume: "0.35 m³",
-    time: "10:15",
-  },
-  {
-    id: 3,
-    device: "Smartphone Samsung S24",
-    date: "2025-10-03",
-    damageType: "Amblas",
-    area: "8 m²",
-    depth: "12 cm",
-    volume: "0.96 m³",
-    time: "09:50",
-  },
-  {
-    id: 4,
-    device: "Drone DJI Mini 2",
-    date: "2025-10-04",
-    damageType: "Retak Buaya",
-    area: "15 m²",
-    depth: "5 cm",
-    volume: "0.75 m³",
-    time: "16:42",
-  },
-];
+export default function RiwayatDeteksi() {
+  const [detectionData, setDetectionData] = useState<Detection[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAll, setShowAll] = useState(false);
 
-export default function RecentOrders() {
-  // Fungsi Ekspor CSV
-  const exportToCSV = () => {
+  const fetchDetections = async () => {
+    const { data, error } = await supabase
+      .from("detections")
+      .select("*")
+      .order("timestamp", { ascending: false });
+
+    if (error) console.error(error);
+    else setDetectionData(data);
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchDetections();
+  }, []);
+
+  const exportCSV = () => {
     const headers = [
-      "Jenis Device",
-      "Tanggal",
+      "ID",
       "Jenis Kerusakan",
-      "Area Kerusakan",
-      "Kedalaman Rata-Rata",
-      "Volume",
-      "Waktu Deteksi",
+      "Confidence",
+      "Latitude",
+      "Longitude",
+      "Timestamp",
+      "Lebar (cm)",
+      "Kedalaman (cm)",
+      "Gambar",
     ];
 
     const rows = detectionData.map((item) => [
-      item.device,
-      item.date,
-      item.damageType,
-      item.area,
-      item.depth,
-      item.volume,
-      item.time,
+      item.id,
+      item.class,
+      item.confidence,
+      item.latitude,
+      item.longitude,
+      item.timestamp,
+      item.width_cm,
+      item.depth_cm / 100, 
+      item.image_path,
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers, ...rows].map((row) => row.join(",")).join("\n");
-
+    const csvContent = [headers, ...rows].map((row) => row.join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
-    link.href = encodeURI(csvContent);
+    link.href = URL.createObjectURL(blob);
     link.download = "riwayat_deteksi.csv";
-    document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
   };
+
+  if (loading) {
+    return (
+      <p className="text-center py-6 text-gray-500">
+        Memuat data riwayat deteksi...
+      </p>
+    );
+  }
+
+  const displayedRows = showAll ? detectionData : detectionData.slice(0, 25);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-      {/* Header */}
+      {/* HEADER */}
       <div className="flex flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Riwayat Deteksi
         </h3>
+
         <button
-          onClick={exportToCSV}
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/[0.05]"
-        >
-          Ekspor CSV
-        </button>
+  onClick={exportCSV}
+  className="px-4 py-2 text-sm font-medium bg-[#1c545c] hover:bg-[#17484e] text-white rounded-lg"
+>
+  Export CSV
+</button>
+
       </div>
 
-      {/* Tabel */}
-      <div className="max-w-full overflow-x-auto">
-        <Table>
-          <TableHeader className="bg-gray-50 dark:bg-gray-900">
-            <TableRow>
-              <TableCell isHeader className="py-3 px-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                Jenis Device
-              </TableCell>
-              <TableCell isHeader className="py-3 px-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                Tanggal
-              </TableCell>
-              <TableCell isHeader className="py-3 px-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                Jenis Kerusakan
-              </TableCell>
-              <TableCell isHeader className="py-3 px-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                Area Kerusakan
-              </TableCell>
-              <TableCell isHeader className="py-3 px-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                Kedalaman
-              </TableCell>
-              <TableCell isHeader className="py-3 px-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                Volume
-              </TableCell>
-              <TableCell isHeader className="py-3 px-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                Waktu
-              </TableCell>
-            </TableRow>
-          </TableHeader>
-
-          <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-            {detectionData.map((item) => (
-              <TableRow
-                key={item.id}
-                className="hover:bg-gray-50 dark:hover:bg-gray-800/50"
-              >
-                <TableCell className="px-4 py-3 text-sm font-medium text-gray-800 dark:text-white/90">
-                  {item.device}
-                </TableCell>
-                <TableCell className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                  {item.date}
-                </TableCell>
-                <TableCell className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                  {item.damageType}
-                </TableCell>
-                <TableCell className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                  {item.area}
-                </TableCell>
-                <TableCell className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                  {item.depth}
-                </TableCell>
-                <TableCell className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                  {item.volume}
-                </TableCell>
-                <TableCell className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                  {item.time}
-                </TableCell>
+      {/* TABLE RESPONSIVE */}
+      <div className="w-full overflow-x-auto">
+        <div className="min-w-max mx-auto p-2">
+          <Table className="text-center">
+            <TableHeader className="bg-gray-50 dark:bg-gray-900">
+              <TableRow>
+                <TableCell isHeader>Jenis Kerusakan</TableCell>
+                <TableCell isHeader>Confidence</TableCell>
+                <TableCell isHeader>Timestamp</TableCell>
+                <TableCell isHeader>Lat</TableCell>
+                <TableCell isHeader>Long</TableCell>
+                <TableCell isHeader>Lebar (cm)</TableCell>
+                <TableCell isHeader>Kedalaman (cm)</TableCell>
+                <TableCell isHeader>Gambar</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+
+            <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {displayedRows.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>{item.class}</TableCell>
+                  <TableCell>{(item.confidence * 100).toFixed(1)}%</TableCell>
+                  <TableCell>
+                    {new Date(item.timestamp).toLocaleString("id-ID")}
+                  </TableCell>
+                  <TableCell>{item.latitude.toFixed(6)}</TableCell>
+                  <TableCell>{item.longitude.toFixed(6)}</TableCell>
+                  <TableCell>{item.width_cm ?? "-"}</TableCell>
+                  <TableCell>
+                    {item.depth_cm ? (item.depth_cm / 100).toFixed(2) : "-"}
+                  </TableCell>
+                  <TableCell>
+                    {item.image_path ? (
+                      <a
+                        href={item.image_path}
+                        target="_blank"
+                        className="text-blue-500 underline"
+                      >
+                        Lihat
+                      </a>
+                    ) : (
+                      "-"
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </div>
+
+      {/* BUTTON SHOW MORE */}
+      {!showAll && detectionData.length > 25 && (
+        <div className="text-center py-4">
+          <button
+            onClick={() => setShowAll(true)}
+            className="px-4 py-2 text-sm font-medium bg-[#1c545c] hover:bg-[#17484e] text-white rounded-lg"
+          >
+            Tampilkan lagi
+          </button>
+        </div>
+      )}
     </div>
   );
 }
